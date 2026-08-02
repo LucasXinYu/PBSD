@@ -1,0 +1,25 @@
+# DeepSpeed ZeRO-2 WITHOUT optimizer CPU offload. DeepSpeed still handles device
+# placement (so no device_map='auto' DDP conflict), but with offload disabled HF's
+# plain torch AdamW is used instead of DeepSpeedCPUAdam — so the cpu_adam C++
+# extension (which fails to link on this box) is never built. Fits 4B+LoRA on 2x80GB.
+compute_environment: LOCAL_MACHINE
+debug: false
+deepspeed_config:
+  deepspeed_multinode_launcher: standard
+  offload_optimizer_device: none
+  offload_param_device: none
+  zero_stage: 2
+  overlap_comm: true
+  contiguous_gradients: true
+  gradient_clip: 1.0
+  gradient_accumulation_steps: 8
+distributed_type: DEEPSPEED
+downcast_bf16: 'auto'
+machine_rank: 0
+main_training_function: main
+mixed_precision: 'bf16'
+num_machines: 1
+num_processes: 2
+rdzv_backend: static
+same_network: true
+use_cpu: false

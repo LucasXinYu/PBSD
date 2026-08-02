@@ -1,0 +1,70 @@
+# ---- Python / env ----
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+.idea/
+
+# ---- caches ----
+.cache/
+.msc/
+.mv/
+.DS_Store
+wandb/
+
+# ---- logs ----
+*.log
+*.pid
+
+# ---- weights / checkpoints ----
+models/
+model/
+output/
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# ---- datasets (build locally via scripts; not stored in repo) ----
+data/
+data_raw/
+data_filtered/
+data_openr1/
+data_tooluse/
+data_hard/
+data_mix/
+data_teacher/
+data_teacher_bon/
+data_teacher_bon_full/
+data_teacher_clean/
+data_teacher_probe/
+genval/
+*.arrow
+*.parquet
+*.jsonl
+*.csv
+
+# ---- eval outputs (regenerate) ----
+eval/results/
+eval/base/
+eval/v*/
+eval/*/eval_results.json
+
+# ---- results & internal research logs: NEVER commit results to markdown ----
+RESULTS.md
+RESEARCH_LOG.md
+BEST.md
+
+# ---- scratch configs/scripts (kept local, not published) ----
+accelerate_ddp.yaml
+scripts/boot_ci.py
+scripts/teacher_cases.py
+scripts/run_round.sh
+scripts/eval_heldout.sh
+scripts/heldout_watcher.sh
+scripts/show_scores.py
+scripts/download_heldout.sh
