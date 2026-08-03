@@ -27,11 +27,11 @@
   <circle cx="1190" cy="610" r="140" fill="#B06BFF" fill-opacity="0.20" filter="url(#blur)"/>
   <circle cx="320" cy="630" r="160" fill="#36C4FF" fill-opacity="0.12" filter="url(#blur)"/>
 
-  <rect x="86" y="74" width="286" height="46" rx="23" fill="white" fill-opacity="0.08" stroke="white" stroke-opacity="0.18"/>
+  <rect x="86" y="74" width="356" height="46" rx="23" fill="white" fill-opacity="0.08" stroke="white" stroke-opacity="0.18"/>
   <text x="109" y="104" fill="#E8F5FF" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">UNIVERSITY × TIKTOK RESEARCH</text>
 
   <text x="86" y="208" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="92" font-weight="800">PBSD</text>
-  <text x="86" y="282" fill="#D5E8FF" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="600">Preference-Based Self-Distillation for Large Language Models</text>
+  <text x="86" y="282" fill="#D5E8FF" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="600">Preference-Based Self-Distillation for Large Language Models</text>
 
   <text x="86" y="356" fill="#ECF5FF" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="500">
     Reward-free preference optimization that turns one model into both
@@ -40,42 +40,42 @@
     teacher and student, with strong reasoning and tool-use performance.
   </text>
 
-  <rect x="86" y="462" width="238" height="56" rx="18" fill="#0E223D" stroke="#4FD8FF" stroke-opacity="0.45"/>
-  <text x="112" y="498" fill="#C9F7FF" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700">NO REWARD MODEL</text>
+  <rect x="86" y="462" width="286" height="56" rx="18" fill="#0E223D" stroke="#4FD8FF" stroke-opacity="0.45"/>
+  <text x="116" y="498" fill="#C9F7FF" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">NO REWARD MODEL</text>
 
-  <rect x="344" y="462" width="264" height="56" rx="18" fill="#24173F" stroke="#C88BFF" stroke-opacity="0.4"/>
-  <text x="370" y="498" fill="#F4D9FF" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700">SINGLE-MODEL TEACHER</text>
+  <rect x="394" y="462" width="398" height="56" rx="18" fill="#24173F" stroke="#C88BFF" stroke-opacity="0.4"/>
+  <text x="432" y="498" fill="#F4D9FF" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">SINGLE-MODEL TEACHER-STUDENT</text>
 
-  <rect x="628" y="462" width="240" height="56" rx="18" fill="#342212" stroke="#FFD27A" stroke-opacity="0.4"/>
-  <text x="654" y="498" fill="#FFF1C7" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700">REASONING + TOOLS</text>
+  <rect x="814" y="462" width="280" height="56" rx="18" fill="#342212" stroke="#FFD27A" stroke-opacity="0.4"/>
+  <text x="848" y="498" fill="#FFF1C7" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">REASONING + TOOLS</text>
 
-  <g transform="translate(1000,126)">
-    <rect x="0" y="0" width="510" height="472" rx="28" fill="white" fill-opacity="0.05" stroke="white" stroke-opacity="0.16"/>
+  <g transform="translate(1080,138)">
+    <rect x="0" y="0" width="430" height="430" rx="28" fill="white" fill-opacity="0.05" stroke="white" stroke-opacity="0.16"/>
 
-    <rect x="40" y="56" width="170" height="76" rx="20" fill="#10233D" stroke="#4FD8FF" stroke-opacity="0.35"/>
-    <text x="74" y="87" fill="#8DEEFF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">Contextual</text>
-    <text x="82" y="116" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="800">Teacher</text>
+    <rect x="34" y="48" width="150" height="72" rx="20" fill="#10233D" stroke="#4FD8FF" stroke-opacity="0.35"/>
+    <text x="66" y="78" fill="#8DEEFF" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">Contextual</text>
+    <text x="72" y="106" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="800">Teacher</text>
 
-    <rect x="300" y="56" width="170" height="76" rx="20" fill="#25193D" stroke="#D39AFF" stroke-opacity="0.35"/>
-    <text x="343" y="87" fill="#F0CFFF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">On-policy</text>
-    <text x="348" y="116" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="800">Student</text>
+    <rect x="246" y="48" width="150" height="72" rx="20" fill="#25193D" stroke="#D39AFF" stroke-opacity="0.35"/>
+    <text x="279" y="78" fill="#F0CFFF" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">On-policy</text>
+    <text x="288" y="106" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="800">Student</text>
 
-    <path d="M210 94H300" stroke="url(#cyan)" stroke-width="6" stroke-linecap="round"/>
-    <path d="M286 80L312 94L286 108" stroke="url(#cyan)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M184 84H246" stroke="url(#cyan)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M230 70L256 84L230 98" stroke="url(#cyan)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <rect x="88" y="198" width="294" height="84" rx="24" fill="#121B30" stroke="white" stroke-opacity="0.12"/>
-    <text x="144" y="230" fill="#C9D8FF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">Teacher trajectory preferred</text>
-    <text x="146" y="261" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800">y<tspan baseline-shift="sub" font-size="22">t</tspan>  &gt;  y<tspan baseline-shift="sub" font-size="22">s</tspan></text>
+    <rect x="64" y="180" width="302" height="82" rx="24" fill="#121B30" stroke="white" stroke-opacity="0.12"/>
+    <text x="104" y="212" fill="#C9D8FF" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700">Teacher trajectory preferred</text>
+    <text x="150" y="242" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800">y<tspan baseline-shift="sub" font-size="20">t</tspan>  &gt;  y<tspan baseline-shift="sub" font-size="20">s</tspan></text>
 
-    <rect x="123" y="330" width="224" height="62" rx="18" fill="#0F2333" stroke="#78F7FF" stroke-opacity="0.35"/>
-    <text x="158" y="369" fill="#DFFBFF" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800">Preference Loss</text>
+    <rect x="114" y="308" width="202" height="60" rx="18" fill="#0F2333" stroke="#78F7FF" stroke-opacity="0.35"/>
+    <text x="145" y="346" fill="#DFFBFF" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="800">Preference Loss</text>
 
-    <path d="M237 282V330" stroke="url(#pink)" stroke-width="6" stroke-linecap="round"/>
-    <path d="M223 315L237 339L251 315" stroke="url(#pink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M215 262V308" stroke="url(#pink)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M201 292L215 316L229 292" stroke="url(#pink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <rect x="52" y="416" width="136" height="24" rx="12" fill="#4FD8FF"/>
-    <rect x="206" y="416" width="214" height="24" rx="12" fill="#B06BFF"/>
-    <rect x="52" y="416" width="96" height="24" rx="12" fill="#FFE08A"/>
-    <text x="55" y="462" fill="#D6E6FF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">Teacher signal + on-policy failure modes = scalable self-distillation</text>
+    <rect x="62" y="396" width="104" height="22" rx="11" fill="#FFE08A"/>
+    <rect x="166" y="396" width="58" height="22" rx="11" fill="#4FD8FF"/>
+    <rect x="252" y="396" width="118" height="22" rx="11" fill="#B06BFF"/>
+    <text x="60" y="456" fill="#D6E6FF" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">Scalable self-distillation from teacher preference signals</text>
   </g>
 </svg>
