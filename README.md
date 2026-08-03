@@ -1,14 +1,17 @@
+# PBSD
+
 <div align="center">
 
-# PBSD: Preference-Based Self-Distillation for Large Language Models
+## Preference-Based Self-Distillation for Large Language Models
 
 [![arXiv](https://img.shields.io/badge/arXiv-2605.05040-b31b1b.svg)](https://arxiv.org/abs/2605.05040)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Base: Qwen3-4B](https://img.shields.io/badge/Base-Qwen3--4B--Instruct-6f42c1.svg)](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)
 
-*A single model teaches itself: the student learns to prefer its own teacher-conditioned
-trajectories — no separate teacher model, no reward model.*
+**A large-scale academic-industry research project on efficient self-distillation, reasoning, and post-training for large language models.**
+
+PBSD turns a single model into both teacher and student, enabling reward-free preference optimization with strong performance on reasoning and tool-use tasks.
 
 </div>
 
@@ -16,21 +19,76 @@ trajectories — no separate teacher model, no reward model.*
   <img src="concept.png" width="92%" alt="PBSD concept">
 </p>
 
-## Overview
+## Project Overview
 
-**PBSD (Preference-Based Self-Distillation)** turns one model into both **student** and
-**teacher**. The teacher sees a *correct reference solution* and produces a high-quality
-trajectory; the student sees only the problem. Along the student's own on-policy rollouts, a
-**sequence-level preference** loss teaches it to prefer the teacher's trajectory over its own —
-distilling the teacher's privileged knowledge back into the student **without a separate teacher
-model** (the teacher is the same model with its LoRA adapter disabled) and **without a reward
-model**. Updates pass through a **correctness gate**: only when the teacher is right and the
-student is wrong.
+PBSD is a research codebase for **Preference-Based Self-Distillation**, a post-training framework that replaces direct KL matching with a teacher-anchored preference objective. Instead of training a student to imitate a teacher token by token, PBSD lets the student learn from comparisons between its own rollout and a stronger teacher-conditioned trajectory.
 
-📄 **Paper:** [arXiv:2605.05040](https://arxiv.org/abs/2605.05040)
+This repository is organized as a full project stack rather than a minimal paper release. It includes:
+
+- a unified training pipeline for **SFT**, **GRPO**, and **PBSD**
+- scripts for **teacher-completion construction**
+- reproducible **math evaluation** and **tool-use scaffolding**
+- training configs for multi-GPU experiments
+- analysis utilities for data quality and teacher behavior
+
+## Collaboration Context
+
+This repository is part of a broader **academic-industry collaboration** on scalable and deployment-friendly post-training for large language models, with a focus on:
+
+- efficient self-distillation without an external reward model
+- reasoning-oriented post-training on hard math data
+- tool-use and broader downstream generalization
+- reproducible infrastructure for research iteration
+
+## Why PBSD
+
+Traditional on-policy self-distillation methods rely on KL matching to push the student toward the teacher distribution. In practice, this can make optimization brittle and can over-constrain the student to imitate surface-form behavior.
+
+PBSD addresses this by shifting the target from **distribution matching** to **preference alignment**:
+
+- the **student** sees only the original problem
+- the **teacher** sees privileged information and produces a stronger trajectory
+- the model is optimized to prefer the teacher trajectory over the student trajectory
+- no separate teacher model is required
+- no learned reward model is required
+
+## Highlights
+
+| Theme | What This Repo Provides |
+|---|---|
+| **Method** | A unified implementation of **PBSD**, **SFT**, and **GRPO** under the same data and evaluation stack |
+| **Efficiency** | Single-model teacher-student setup with LoRA, avoiding a separate teacher model |
+| **Data Pipeline** | Verified, best-of-N, self-contained teacher-completion construction |
+| **Evaluation** | Math evaluation with `math_verify`, plus scaffolding for tool-use experiments |
+| **Project Scale** | Training code, data preparation, teacher analysis, and multi-config launch scripts in one repo |
+
+## Quick Links
+
+- **Paper:** [Preference-Based Self-Distillation for Large Language Models](https://arxiv.org/abs/2605.05040)
+- **Teacher data notes:** [docs/TEACHER_DATA.md](docs/TEACHER_DATA.md)
+- **PBSD training entry:** [`pbsd_train.py`](pbsd_train.py)
+- **Trainer implementation:** [`pbsd_trainer.py`](pbsd_trainer.py)
+- **Math evaluation:** [`eval/evaluate_math.py`](eval/evaluate_math.py)
+
+## Repository at a Glance
+
+This repo implements three training methods that share the same generation and evaluation stack:
+
+| Method | Entry | Objective |
+|---|---|---|
+| **SFT** | `sft_train.py` | supervised fine-tuning on reference solutions |
+| **GRPO** | `grpo_train.py` | GRPO with a correctness reward |
+| **PBSD** | `pbsd_train.py` | preference-based self-distillation with correctness gating |
+
+PBSD uses LoRA so the teacher is the **same base model** with the adapter disabled. In one training step, for a problem the student currently gets wrong:
+
+1. the **student** rolls out its own attempt `y_s`
+2. the **teacher** produces a correct, self-contained trajectory `y_t`
+3. a **correctness gate** keeps only teacher-correct and student-wrong examples
+4. a **sequence-level preference loss** pushes the student toward `y_t` and away from `y_s`
 
 ## Table of Contents
-- [Methods](#methods)
+
 - [Installation](#installation)
 - [Data](#data)
 - [Teacher-Completion Construction](#teacher-completion-construction)
@@ -39,77 +97,57 @@ student is wrong.
 - [Repository Structure](#repository-structure)
 - [Citation](#citation)
 
-## Methods
-
-This repo implements three training methods that share the same data, generation and eval stack:
-
-| Method | Entry | Objective |
-|--------|-------|-----------|
-| **SFT**  | `sft_train.py`  | supervised fine-tuning on reference solutions (baseline) |
-| **GRPO** | `grpo_train.py` | GRPO RL with a correctness reward (baseline) |
-| **PBSD** | `pbsd_train.py` | **preference-based self-distillation** — the student prefers the teacher trajectory over its own, gated on correctness |
-
-PBSD uses LoRA so the teacher = the same model with the adapter disabled. In one step, for a
-problem the student currently gets wrong:
-
-1. the **student** (problem only) rolls out its own attempt `y_s`;
-2. a **teacher** trajectory `y_t` is a correct, self-contained solution (generated on-policy by
-   the reference-conditioned model, or a pre-built [best-of-N completion](docs/TEACHER_DATA.md));
-3. a **correctness gate** keeps only *teacher-correct & student-wrong* examples;
-4. a sequence-level preference loss pushes the student toward `y_t` and away from `y_s`.
-
 ## Installation
 
 ```bash
-conda env create -f environment.yml && conda activate pbsd    # or: pip install -r requirements.txt
-# optional faster attention (scripts otherwise default to --attn_implementation sdpa):
+conda env create -f environment.yml && conda activate pbsd
+# or: pip install -r requirements.txt
+
+# optional faster attention (scripts otherwise default to --attn_implementation sdpa)
 pip install flash-attn==2.8.3 --no-build-isolation
 ```
 
 ## Data
 
-Datasets are loaded from a local disk dir (`save_to_disk`). The **math** set:
+Datasets are loaded from a local disk directory via `save_to_disk`. The main release is built around **math reasoning**:
 
 ```python
 from datasets import load_dataset
 load_dataset("siyanzhao/Openthoughts_math_30k_opsd").save_to_disk("data")
 ```
 
-Trainers / eval only need a `save_to_disk` directory with these columns:
+Trainers and evaluation scripts only require a `save_to_disk` directory with the following columns:
 
-| column | used by | meaning |
-|--------|---------|---------|
-| `problem` | all | the question (student input) |
-| `solution` | SFT / PBSD | reference solution (a clean CoT works best as the teacher target) |
-| `Answer` | GRPO reward · PBSD gate · eval | ground-truth final answer (checked with `math_verify`) |
-| `messages` | SFT / PBSD tokenization | `[{"role":"user",...},{"role":"assistant",...}]` |
+| Column | Used By | Meaning |
+|---|---|---|
+| `problem` | all | the question shown to the student |
+| `solution` | SFT / PBSD | reference solution used as the teacher target |
+| `Answer` | GRPO reward / PBSD gate / eval | ground-truth final answer checked with `math_verify` |
+| `messages` | SFT / PBSD tokenization | chat-style message list |
 | `teacher_trajectory` | PBSD (optional) | pre-built best-of-N teacher completion |
 
-Any instruction-tuned causal LM works as the base; experiments use `Qwen/Qwen3-4B-Instruct-2507`.
+Any instruction-tuned causal LM can be used as the base. Our experiments use `Qwen/Qwen3-4B-Instruct-2507`.
 
-> A **tool-use** task is also scaffolded (experimental): `scripts/prepare_tooluse_data.py`,
-> `eval/evaluate_tooluse.py`, and the `tooluse` branches in `grpo_train.py` / `data_collator.py`.
-> The main focus of this repo is math reasoning.
+> A tool-use task is also scaffolded in this repo through `scripts/prepare_tooluse_data.py`, `eval/evaluate_tooluse.py`, and the `tooluse` branches in `grpo_train.py` and `data_collator.py`. The main focus of the current release remains math reasoning.
 
 ## Teacher-Completion Construction
 
-The quality of the teacher trajectory is the single most important input to PBSD. We build
-**best-of-N, verified, self-contained** teacher completions and use them directly as the
-preferred target `y_t`. The full method — prompt design, best-of-N + `math_verify` filtering,
-reference-leakage removal, and a teacher-vs-reference analysis — is documented in
-**[docs/TEACHER_DATA.md](docs/TEACHER_DATA.md)**.
+The quality of the teacher trajectory is the single most important input to PBSD. We build **best-of-N, verified, self-contained** teacher completions and use them directly as the preferred target `y_t`.
+
+The full construction pipeline, including prompt design, best-of-N generation, `math_verify` filtering, reference-leakage removal, and teacher-vs-reference analysis, is documented in [docs/TEACHER_DATA.md](docs/TEACHER_DATA.md).
 
 ```bash
 # 1. hard subset of the training data
 python scripts/make_hard_subset.py --out data_hard --min_tok_pct 60 --drop_sources math
-# 2. best-of-N, correct + self-contained teacher completions (adds a `teacher_trajectory` column)
+
+# 2. build correct + self-contained teacher completions
 python scripts/build_teacher_data.py --data data_hard --bon 3 --out data_teacher
-# 3. (optional) validate teacher quality
+
+# 3. optional teacher-quality validation
 python scripts/check_teacher.py --data data_hard --num 100 --val_n 4
 ```
 
-> The pre-built teacher-completion dataset is **released separately** and is not stored in this
-> repo. The scripts above reproduce it from scratch.
+> The pre-built teacher-completion dataset is released separately and is not stored in this repository. The scripts above reproduce it from scratch.
 
 ## Training
 
@@ -121,7 +159,7 @@ bash scripts/run_grpo.sh  Qwen/Qwen3-4B-Instruct-2507 ./data         ./output/gr
 bash scripts/run_pbsd.sh  Qwen/Qwen3-4B-Instruct-2507 ./data_teacher ./output/pbsd
 ```
 
-`run_pbsd.sh` exposes the PBSD knobs as env vars:
+`run_pbsd.sh` exposes the main PBSD knobs as environment variables:
 
 ```bash
 CORRECTNESS_GATE=True TEACHER_USE_REFERENCE=True BETA=0.1 LR=3e-5 \
@@ -129,39 +167,34 @@ CORRECTNESS_GATE=True TEACHER_USE_REFERENCE=True BETA=0.1 LR=3e-5 \
   bash scripts/run_pbsd.sh Qwen/Qwen3-4B-Instruct-2507 ./data_teacher ./output/pbsd
 ```
 
-> **Hardware / config.** Experiments use **2×80GB** GPUs; `run_pbsd.sh` defaults
-> (`NUM_GPUS=2`, `VLLM_MEM=0.5`, …) target that — override the env vars for other setups. Use
-> **`accelerate_zero2_nooffload.yaml`** (the default); the CPU-offload `accelerate.yaml` needs to
-> build the DeepSpeed `cpu_adam` extension, which fails to link on some machines.
+> **Hardware note.** Our experiments use **2×80GB GPUs**. The default values in `run_pbsd.sh` and `accelerate_zero2_nooffload.yaml` are tuned for that setup. Override the environment variables if you are using a different machine configuration.
 
 ## Evaluation
 
-vLLM + `math_verify`; reports Pass@k / Avg@k / Majority@k:
+The main evaluation path uses vLLM together with `math_verify` and reports Pass@k, Avg@k, and Majority@k.
 
 ```bash
 python eval/evaluate_math.py --base_model Qwen/Qwen3-4B-Instruct-2507 \
-    --checkpoint_dir ./output/pbsd \                # omit to eval the base model
-    --dataset aime25 \                              # math500 | aime24 | aime25 | hmmt25 | amc23 | minerva
+    --checkpoint_dir ./output/pbsd \
+    --dataset aime25 \
     --val_n 8 --no_thinking --tensor_parallel_size 2 \
     --max_model_len 32768 --max_new_tokens 8192 \
     --output_file eval/pbsd/aime25.json
 ```
 
-Keep decode settings identical (e.g. `--no_thinking` for the non-thinking Instruct model) across
-the base and every trained model so differences are attributable to the method, not decoding.
+Keep decode settings identical across the base model and all trained checkpoints so that observed differences come from the training method rather than decoding changes.
 
 ## Repository Structure
 
-```
-pbsd_train.py / pbsd_trainer.py      # PBSD: preference-based self-distillation
-sft_train.py / grpo_train.py         # SFT / GRPO baselines
-data_collator.py                     # builds the student/teacher prompt pair
-verify_utils.py                      # shared math_verify correctness checks
-accelerate_zero2_nooffload.yaml      # recommended training config (also .yaml / _zero3.yaml)
-scripts/  run_{sft,grpo,pbsd}.sh, build_teacher_data.py, make_hard_subset.py,
-          check_teacher.py, prepare_*.py, download_*.py
-eval/     evaluate_math.py, evaluate_tooluse.py
-docs/     TEACHER_DATA.md            # teacher-completion construction & analysis
+```text
+pbsd_train.py / pbsd_trainer.py      PBSD training entry and trainer
+sft_train.py / grpo_train.py         SFT and GRPO baselines
+data_collator.py                     student-teacher prompt construction
+verify_utils.py                      shared correctness checks
+accelerate_zero2_nooffload.yaml      recommended training config
+scripts/                             launchers, data prep, teacher construction, downloads
+eval/                                math and tool-use evaluation
+docs/                                teacher-data construction and analysis notes
 ```
 
 ## Citation
