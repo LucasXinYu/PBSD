@@ -1,6 +1,5 @@
-# PBSD
-
 <div align="center">
+  <img src="docs/pbsd_banner.svg" width="100%" alt="PBSD banner" />
 
 ## Preference-Based Self-Distillation for Large Language Models
 
@@ -9,15 +8,11 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Base: Qwen3-4B](https://img.shields.io/badge/Base-Qwen3--4B--Instruct-6f42c1.svg)](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)
 
-**A large-scale academic-industry research project on efficient self-distillation, reasoning, and post-training for large language models.**
+**A university × TikTok research collaboration on efficient self-distillation, reasoning, and deployment-friendly post-training for large language models.**
 
 PBSD turns a single model into both teacher and student, enabling reward-free preference optimization with strong performance on reasoning and tool-use tasks.
 
 </div>
-
-<p align="center">
-  <img src="concept.png" width="92%" alt="PBSD concept">
-</p>
 
 ## Project Overview
 
@@ -30,6 +25,19 @@ This repository is organized as a full project stack rather than a minimal paper
 - reproducible **math evaluation** and **tool-use scaffolding**
 - training configs for multi-GPU experiments
 - analysis utilities for data quality and teacher behavior
+
+## Project Snapshot
+
+| Scope | Repository Signal |
+|---|---|
+| **Training stack** | Unified implementations of **SFT**, **GRPO**, and **PBSD** |
+| **Data pipeline** | Best-of-N teacher construction, filtering, and validation scripts |
+| **Evaluation** | Math evaluation with `math_verify` plus tool-use scaffolding |
+| **Infrastructure** | Multi-config launch scripts and distributed training setup |
+
+<p align="center">
+  <img src="concept.png" width="92%" alt="PBSD concept">
+</p>
 
 ## Collaboration Context
 
@@ -61,6 +69,16 @@ PBSD addresses this by shifting the target from **distribution matching** to **p
 | **Data Pipeline** | Verified, best-of-N, self-contained teacher-completion construction |
 | **Evaluation** | Math evaluation with `math_verify`, plus scaffolding for tool-use experiments |
 | **Project Scale** | Training code, data preparation, teacher analysis, and multi-config launch scripts in one repo |
+
+## Why This Repo Looks Bigger Than a Paper Release
+
+This repository is designed to function as a **full research project workspace**, not just a minimal artifact drop. It combines:
+
+- method implementation
+- data generation and curation
+- evaluation and teacher analysis
+- launcher scripts for large-GPU training
+- infrastructure for extending from math reasoning to tool-use settings
 
 ## Quick Links
 
