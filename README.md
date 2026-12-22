@@ -232,3 +232,46 @@ If you find this work useful, please cite:
 ## License
 
 Released under the [MIT License](LICENSE).
+
+---
+
+## TODO / 交接（Handoff）：补齐 baseline 对比，凸显 PBSD 优势
+
+> 给接手同事及其 agent：本节是当前最优先的交接清单。核心目标不是再堆新方法，而是**补齐 baseline 对比**，用同一协议证明 PBSD 的优势，尤其两点：**(1) unforgetting（OOD 能力不退化）** 与 **(2) 生成序列长度（sequence length）**。投稿节点：**ACL ARR，2027 年 1 月 4 日**。
+
+### 现状（已有什么、还缺什么）
+
+- PBSD 已胜过目前已纳入的 baseline：Qwen3-4B 数学 **64.5 vs OPSD 63.5**；tool **60.6 vs 53.9**。
+- **尚未对比**：SDPO、AntiSD——这是审稿人最可能追问的缺口，必须补。
+- OOD 目前仅 **+0.33pp，p=0.495，不显著**——不能据此宣称 unforgetting 已成立，需要更完整的 OOD 评测与置信区间。
+- 长度目前不占优：AvgTok **8085 → 8348–8403**，truncation rate 上升——需要如实量化，并分析长度与准确率的关系，不能回避。
+- 已有结果与文件：Hugging Face **`lucas1026/pbsd-iclr2027-results`**；本仓库的 `docs/`（`reproducibility.md`、`results_manifest.md`、`ood_eval.md`、`hyperparameters.md`）、`evaluation/`、`scripts/`、`training/`。先读这些再动手，避免重复已有实验。
+
+### 要补齐 / 确认的 baseline（同一协议）
+
+- [ ] **SDPO**（arXiv:2601.20802）——新增，头对头对比。
+- [ ] **AntiSD**（negative teacher）——新增，头对头对比。
+- [ ] **OPSD**（arXiv:2601.18734）——确认已有结果可与新实验直接并表。
+- [ ] **SDFT**（arXiv:2601.19897）——确认已有结果可与新实验直接并表。
+- [ ] **SRPO**、**GRPO/DAPO**、**SFT**——确认齐全且协议一致。
+- [ ] 所有方法严格对齐：相同 prompts、rollouts、tokens、训练 steps、teacher cost、tuning 预算；任何一项对不齐都要在表注中披露，不得默默占便宜。
+
+### 实验清单（按顺序做）
+
+1. [ ] **SDPO + AntiSD 头对头**：同一协议，先在 **Qwen3-4B** 上跑通并出表，再决定是否扩到其他规模；与 PBSD/OPSD 放在同一张主表。
+2. [ ] **Unforgetting（OOD 不退化）**：评测 OOD **Macro-4 / GPQA-D**，对比 **base vs PBSD vs OPSD/SDPO**，报告差值、**95% CI** 与显著性；目标是证明 PBSD 至少不退化、 ideally 优于会遗忘的 baseline。若仍不显著，如实写明并扩大样本/任务，不要只挑有利子集。
+3. [ ] **生成序列长度**：报告 **AvgTok、truncation rate、length vs accuracy**（含分桶或曲线），PBSD vs 各 baseline；解释 8085 → 8348–8403 的增长来自哪里、是否换来准确率、截断是否伤害得分。
+4. [ ] **补齐占位符**：为 ACL ARR（2027-01-04）填好所有 **CI** 与 **cost/token disclosure** 占位符（teacher 调用、rollout/token 总量、训练步数、tuning 次数与成本），主表与附录口径一致。
+
+### 从哪里开始
+
+1. 先读 `docs/reproducibility.md` 与 `docs/results_manifest.md`，再从 HF `lucas1026/pbsd-iclr2027-results` 拉已有结果，确认哪些数字可直接复用、哪些必须重跑。
+2. 复用 `training/` 与 `scripts/` 的现有入口新增 SDPO/AntiSD 配置，不要另起一套不兼容的 pipeline；评测统一走 `evaluation/` 与 `docs/ood_eval.md`。
+3. 每跑完一组就把配置、日志路径、原始结果文件回填到 results manifest，并同步更新本节勾选状态。
+
+### 成功标准（Definition of Done）
+
+- [ ] 主表中 PBSD 与 SDPO、AntiSD、OPSD、SDFT、SRPO、GRPO/DAPO、SFT 同协议并列，无缺格、无不可比数字。
+- [ ] Unforgetting 有 OOD Macro-4/GPQA-D 的 base/PBSD/OPSD/SDPO 对比 + CI，结论与显著性一致。
+- [ ] 长度有 AvgTok、truncation rate、length-vs-accuracy 的完整对比与解释。
+- [ ] CI 与 cost/token disclosure 占位符全部填完，可直接支撑 ACL ARR 2027-01-04 投稿。
